@@ -1530,3 +1530,33 @@ CODE;
 
     expect($convertedCode)->not->toContain('uses(');
 });
+
+it('keep strict types declaration as the first statement', function () {
+    $code = <<<'CODE'
+<?php
+
+declare(strict_types=1);
+
+namespace My\Tests;
+
+use My\KernelTestCase;
+
+class ResultTest extends KernelTestCase
+{
+    public function testSomething(): void {}
+}
+CODE;
+
+    $convertedCode = codeConverter()->convert($code);
+
+    $expected = <<<'CODE'
+<?php
+
+declare(strict_types=1);
+uses(\My\KernelTestCase::class);
+test('something', function () {
+});
+CODE;
+
+    expect($convertedCode)->toEqual($expected);
+});
